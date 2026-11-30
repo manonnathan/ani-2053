@@ -1,0 +1,8 @@
+La fenêtre de chacune :
+Depuis la sauvegarde : au départ rien n'a été sauvé, le temps écoulé compte depuis le lancement. Aux appels 1 à 149, rien n'a changé : Tick répond non, le temps monte à 149. Touch() avant l'appel 150 ne remet rien à zéro ; à l'appel 150, le temps vaut 150, au moins 60, et la planche a changé : secours à 150, fenêtre 0. Depuis la modification : Touch() remet le temps à 0 avant l'appel 150 ; l'appel 150 le porte à 1, l'appel 209 à 60 : secours à 209, fenêtre 59 secondes. Le test qui distingue dit la même chose en plus court : après 600 secondes calmes, une modification est sauvée au Tick suivant avec la première, pas avec la seconde (resultats.txt, Windows, 30/11/2026).
+
+Ce que perd l'artiste qui part déjeuner :
+Il modifie à 150 et part après 170. Avec l'intervalle compté depuis la sauvegarde, son travail est dans le secours depuis 150, avant même qu'il se lève : si le PC s'éteint pendant le déjeuner, il ne perd rien. Compté depuis la modification, le secours n'arrive qu'à 209, 39 secondes après son départ : une coupure entre 170 et 209, et la dernière modification est perdue alors qu'il croyait être parti avec son travail à l'abri. Et c'est le petit défaut : un artiste qui modifie toutes les 30 secondes repousse sans cesse le secours de la seconde sémantique, qui ne sauve plus jamais tant qu'il travaille.
+
+La sémantique que je garde :
+Depuis la dernière sauvegarde. Elle borne la perte à un intervalle quoi qu'il arrive, sauve tout de suite la première modification après une pause, et ne dépend pas du rythme de l'artiste. Son seul coût est d'écrire parfois au milieu d'un geste, ce qu'une écriture à côté du document, sur le fichier .auto, rend sans danger.

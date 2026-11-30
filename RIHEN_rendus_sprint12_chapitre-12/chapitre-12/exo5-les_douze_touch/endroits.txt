@@ -1,0 +1,26 @@
+main.cpp:692 ajout ETOILE
+main.cpp:734 collage ETOILE
+main.cpp:1307 deplacement ETOILE
+main.cpp:1458 deplacement-agent SANS_ETOILE
+main.cpp:1323 echelle ETOILE
+main.cpp:1338 rotation ETOILE
+main.cpp:1352 miroir ETOILE
+main.cpp:1583 miroir ETOILE
+main.cpp:1581 opacite ETOILE
+main.cpp:766 suppression ETOILE
+main.cpp:799 profondeur ETOILE
+main.cpp:1380 rangement ETOILE
+main.cpp:1304 trait ETOILE
+main.cpp:1570 trait-annule ETOILE
+main.cpp:1574 effacement ETOILE
+main.cpp:1102 ouverture SANS_ETOILE
+main.cpp:1377 grille SANS_ETOILE
+main.cpp:1505 theme SANS_ETOILE
+main.cpp:1152 zoom SANS_ETOILE
+main.cpp:1299 panoramique SANS_ETOILE
+
+Le treizième : main.cpp:1377 grille (touche G : showGrid = !showGrid). Même cas : main.cpp:1505 theme, main.cpp:1152 zoom et main.cpp:1299 panoramique.
+
+Comment je l'ai trouvé : en lisant les arguments de NkRefSerialize, ligne 965 : nkref::NkRefSerialize(out, board, imgs.Data(), view, darkTheme, showGrid). Le fichier garde donc la planche, mais aussi la vue (zoom et position), le thème et la grille. J'ai cherché où chacun de ces trois derniers est modifié (grep de « showGrid = », « darkTheme = », « ZoomAtPixel( », « PanByPixels( ») : aucune de ces lignes n'est suivie de « boardDirty = true ». Une recherche faite à partir des seules fonctions de NkRefBoard.h ne les aurait jamais trouvées.
+
+Ce que l'étoile change au branchement : l'étoile (19 lignes « boardDirty = true ») couvre les douze genres, mais en partie à retardement : le déplacement à la souris, l'échelle, la rotation et le trait ne l'allument qu'au relâchement du bouton (main.cpp:1279-1282). Brancher Touch() sur chaque « boardDirty = true » est donc juste pour ces gestes. Mais l'étoile laisse passer ce que le fichier garde hors des images : la grille (1377, et les cases 1509 et 1624), le thème (1505), le zoom (1152) et la position de la vue (1299), et le déplacement piloté par NK_AGENT_MOVE (1458). Il faut appeler Touch() là aussi, sinon la sauvegarde automatique « marche presque toujours » : l'artiste qui change de thème puis ferme sans rien d'autre perd ce réglage. Le plus sûr est de ne pas disperser Touch() : un seul point, une petite fonction markChanged() qui fait boardDirty = true et autosave.Touch(), appelée aux 19 endroits existants et aux 5 qui manquent. L'ouverture, elle, doit appeler Saved() (la planche correspond au fichier), pas Touch().

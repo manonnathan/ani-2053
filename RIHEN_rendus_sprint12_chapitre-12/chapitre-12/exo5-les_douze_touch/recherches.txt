@@ -1,0 +1,95 @@
+commit : aca3850
+$ git log -1 --format=%h
+aca3850
+
+Les appels :
+$ grep -n "AddItem(" main.cpp
+692:		board.AddItem(world, w, h, NkString(path));
+734:		board.AddItem(world, clip.width, clip.height, NkString());
+$ grep -n "MoveSelected(" main.cpp
+761:		board.MoveSelected({dx / view.zoom, dy / view.zoom});
+$ grep -n "MirrorSelected(" main.cpp
+1352:					board.MirrorSelected(true);
+1355:					board.MirrorSelected(false);
+$ grep -n "RemoveSelected(" main.cpp
+766:		board.RemoveSelected(removed);
+$ grep -n "RaiseActive(" main.cpp
+799:		const int32 other = board.RaiseActive(up);
+$ grep -n "Pack(" main.cpp
+1380:					board.Pack(16.0f);
+1460:			board.Pack(16.0f);
+1536:					board.Pack(16.0f);
+1720:					board.Pack(16.0f);
+$ grep -n "BeginStroke(" main.cpp
+1209:					board.BeginStroke(penR, penG, penB, penWidthPx / view.zoom, w);
+$ grep -n "AppendStrokePoint(" main.cpp
+1304:						board.AppendStrokePoint(view.PixelToWorld({px, py}, vp), 2.0f / view.zoom);
+$ grep -n "UndoStroke(" main.cpp
+1570:					board.UndoStroke();
+$ grep -n "ClearStrokes(" main.cpp
+1574:					board.ClearStrokes();
+$ grep -n "it.scale\|it.rotationDeg\|it.opacity\|mirrorX\|mirrorY" main.cpp
+1226:								grabScale = it.scale;
+1239:								grabRotDeg = it.rotationDeg;
+1323:							it.scale = s;
+1338:							it.rotationDeg = rot;
+1581:					if (nkgui::SliderFloat(gui, "Opacite", it.opacity, 0.05f, 1.0f))
+1583:					if (nkgui::Checkbox(gui, "Miroir X (X)", it.mirrorX))
+1585:					if (nkgui::Checkbox(gui, "Miroir Y (Y)", it.mirrorY))
+1804:					if (nkgui::SliderFloat(gui, "Opacite", it.opacity, 0.05f, 1.0f))
+1806:					if (nkgui::Checkbox(gui, "Miroir X (X)", it.mirrorX))
+1808:					if (nkgui::Checkbox(gui, "Miroir Y (Y)", it.mirrorY))
+1927:			sp.SetRotation(math::NkAngle(it.rotationDeg)); // NkAngle : l'unite est dans le type
+1928:			sp.SetScale({it.scale * view.zoom, it.scale * view.zoom});
+1929:			sp.SetFlipX(it.mirrorX);
+1930:			sp.SetFlipY(it.mirrorY);
+1932:			sp.SetColor(NkColor2D{255, 255, 255, (uint8)(it.opacity * 255.0f + 0.5f)});
+
+Ce que le fichier garde :
+$ grep -n "NkRefSerialize(" main.cpp
+965:		nkref::NkRefSerialize(out, board, imgs.Data(), view, darkTheme, showGrid);
+$ grep -n "showGrid = \|darkTheme = \|ZoomAtPixel(\|PanByPixels(\|openBoardFrom(" main.cpp
+547:	bool darkTheme = true;
+548:	bool showGrid = true; // grille (et axes) du canevas — persistée dans le .nkref
+1056:		showGrid = loadedGrid;
+1058:			darkTheme = loadedDark;
+1102:			openBoardFrom(res.path);
+1152:					view.ZoomAtPixel(factor, {wx, wy}, vp);
+1299:						view.PanByPixels(dx, dy);
+1377:					showGrid = !showGrid; // grille (aussi dans panneau/Réglages)
+1408:						plancheOuverte = openBoardFrom(df->data.paths[i]);
+1445:			view.PanByPixels(agent.panDx, agent.panDy);
+1447:			view.ZoomAtPixel(agent.zoomFactor, {agent.zoomPx, agent.zoomPy}, vp);
+1475:			openBoardFrom(NkString(agent.openPath)); // même chemin que Ctrl+O
+1489:			darkTheme = agent.themeDark; // même chemin que la case du panneau
+1494:			showGrid = agent.gridShow; // même état que la case / touche G
+1635:						darkTheme = true;
+1641:						darkTheme = false;
+1769:							if (!openBoardFrom(choisi)) {
+
+L'étoile :
+$ grep -n "boardDirty = true" main.cpp
+695:		boardDirty = true;
+737:		boardDirty = true;
+774:			boardDirty = true;
+807:			boardDirty = true;
+1282:					boardDirty = true;
+1353:					boardDirty = true;
+1356:					boardDirty = true;
+1381:					boardDirty = true;
+1461:			boardDirty = true;
+1537:					boardDirty = true;
+1571:					boardDirty = true;
+1575:					boardDirty = true;
+1582:						boardDirty = true;
+1584:						boardDirty = true;
+1586:						boardDirty = true;
+1721:					boardDirty = true;
+1805:						boardDirty = true;
+1807:						boardDirty = true;
+1809:						boardDirty = true;
+$ grep -n "boardDirty = false" main.cpp
+535:	bool boardDirty = false; // l'étoile du titre (indicateur non-enregistré)
+975:		boardDirty = false;
+1063:		boardDirty = false;
+1108:		boardDirty = false;
