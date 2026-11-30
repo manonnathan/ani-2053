@@ -1,0 +1,11 @@
+1. sans modification, aucune sauvegarde en une heure OK
+2. une modification n'est pas sauvee avant l'intervalle OK
+3. elle l'est a l'intervalle OK
+4. apres une sauvegarde, plus rien sans modification OK
+5. apres une longue attente, une modification est sauvee tout de suite OK
+6. Saved() annule une sauvegarde en attente OK
+7. le secours n'est pas le document OK
+8. le secours commence par le chemin du document OK
+9. une planche sans nom a quand meme un secours OK
+10. un temps negatif ne recule pas la sauvegarde OK
+TOUS LES TESTS PASSENT

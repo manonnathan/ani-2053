@@ -1,0 +1,8 @@
+Le dixième test :
+Un temps négatif ne recule pas la sauvegarde. Intervalle de 60, Touch(), Tick(50) ; puis Tick(-100), qui ne doit pas demander de sauver ; puis Tick(10), qui doit le demander, puisque 50 + 10 = 60 secondes réelles se sont écoulées. Aucun des neuf ne donne un dt négatif : ils avancent tous par Tick(1.0f), ou Tick(0.0f) au test 5. Un dt négatif arrive pourtant en vrai : une horloge recalée, une trame mesurée à l'envers.
+
+Il passait du premier coup : non
+Mon premier jet de Tick faisait mElapsed += dt sans condition. Construit contre le moteur (NKContainers, NKCore, NKMemory, NKPlatform, clang 23.1.4, kit du 22/10/2026) et lancé sur le PC Windows le 30/11/2026 à 23:27 : les neuf premiers tests OK, le dixième ECHEC, code de sortie 1. Le Tick(-100) avait ramené le temps écoulé à -50, et Tick(10) ne le faisait remonter qu'à -40 : la sauvegarde, due, était repoussée de 100 secondes.
+
+La décision :
+C'est le composant qui avait tort, pas le test. Le temps qui passe ne recule pas : un dt négatif ne dit rien de l'artiste, il dit que la mesure s'est trompée. S'il était compté, il retarderait la sauvegarde d'autant, sans limite (Tick(-3600) la repousse d'une heure), c'est-à-dire qu'il élargirait exactement la fenêtre de perte que le composant doit fermer. Je ne l'ai pas non plus pris comme un « rien ne se passe, réponds non » : Tick pose quand même la question, comme pour un dt nul (test 5). Correction : if (dt > 0.0f) mElapsed += dt; une ligne, dans le composant seul. Relancé : dix tests OK, TOUS LES TESTS PASSENT (resultats.txt).
