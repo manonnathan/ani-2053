@@ -1,0 +1,5 @@
+commit : 1f8c91f
+La commande : git ls-files -z -- '*.h' '*.hpp' '*.cpp' '*.inl' | xargs -0 perl -0777 -ne 'while(/override\s*\{\s*\}/g){$l=1+(substr($_,0,$-[0])=~tr/\n//);print "$ARGV:$l\n"}' | wc -l
+Le nombre trouvé : 64
+
+(À lancer à la racine du dépôt. La recherche porte sur plusieurs lignes : « override », puis des accolades vides, même si l'accolade fermante est sur la ligne suivante. Une méthode pure « = 0 » n'a pas d'accolades, elle n'est pas comptée. Sans « | wc -l », la commande affiche fichier:ligne de chaque méthode ; le nombre inclut 8 méthodes dans des tests, 1 dans une bibliothèque externe (pybind11) et 1 dans une application d'exemple (Sandbox).)

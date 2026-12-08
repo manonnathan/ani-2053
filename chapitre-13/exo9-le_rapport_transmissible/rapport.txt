@@ -1,0 +1,21 @@
+commit : 1f8c91f
+
+À l'auteur de NKThreading — objet : NkThreadPool::EnqueuePriority ne change pas l'ordre des tâches
+
+Le symptôme :
+NkThreadPool.h:147-150 présente EnqueuePriority comme une soumission « avec priorité d'ordonnancement », priorité de -2 à +2, et précise : « Les tâches high-priority sont traitées avant les normal/low ». L'en-tête du fichier, ligne 18, annonce aussi une « Priority queue : ordonnancement par priorité (high/normal/low) ». Dans les faits, avec un seul ouvrier occupé, une tâche haute (+2) soumise après une tâche basse (-2) passe après elle : les tâches sortent dans leur ordre d'arrivée. La même déclaration le dit déjà, ligne 151 : « Implémentation actuelle : la priorité est ignorée (stub pour extension future) ». La documentation se contredit donc à deux lignes d'intervalle, et seule la ligne 151 décrit le comportement.
+
+Le témoin :
+temoin.cpp, 33 lignes, joint. Un NkThreadPool(1) ; sa première tâche signale qu'elle a démarré, puis attend un NkSemaphore à zéro, pour que les tâches suivantes s'empilent sans commencer. On soumet une tâche basse (-2) puis une haute (+2) par EnqueuePriority, on relâche le sémaphore, on appelle Join et on note l'ordre d'exécution. Puis on refait l'essai en soumettant la haute d'abord. Sortie, identique sur trois lancements :
+  basse soumise en premier : obtenu basse puis haute, attendu haute puis basse ECHEC
+  haute soumise en premier : obtenu haute puis basse, attendu haute puis basse OK
+Le second essai seul passerait aussi pour un pool qui sert dans l'ordre d'arrivée ; c'est le premier qui distingue. Construction : temoin.cpp et les bibliothèques NKThreading, NKContainers, NKMemory, NKCore, NKPlatform (et NKMath, demandée à l'édition des liens), toutes construites depuis les sources du commit 1f8c91f ; g++ 13.3.0, -std=c++17 -O2, Linux x86_64.
+
+Ce que j'ai éliminé :
+Le hasard d'ordonnancement : un seul ouvrier, et un feu qui garantit que les deux tâches sont en file avant que l'une d'elles commence ; trois lancements donnent le même ordre. Une erreur d'échelle : -2 et +2 sont les bornes données par l'en-tête lui-même. Mon code : le corps de EnqueuePriority, NkThreadPool.cpp:493-498, appelle Enqueue(traits::NkMove(task)) et écarte la priorité par (void)priority, avec le commentaire « Stub pour extension future : actuellement ignore la priorité ». Le témoin mesure donc exactement ce que le code fait.
+
+Ce que je soupçonne :
+Que ce soit un manque connu plutôt qu'un défaut : le code et la ligne 151 l'assument. Ce qui pose problème, c'est la ligne 150 et la ligne 18, qui promettent le contraire. Un appelant qui lit la première note, ou le commentaire de l'exemple PriorityAndAffinityExample (ligne 412, « traitée en premier si queue non vide »), s'appuiera sur une priorité qui n'existe pas ; la note qui dit le contraire n'arrive qu'à la fin de l'exemple (lignes 422-424). Le seul test du dépôt qui appelle EnqueuePriority, tests/test_threadpool_semaphore.cpp:47-61, vérifie que la tâche s'exécute (le compteur), pas dans quel ordre : il passe donc avec la priorité ignorée. Deux suites possibles, à vous de choisir : corriger la documentation (retirer la promesse des lignes 18 et 150, et le commentaire de l'exemple), ou implémenter la file par priorité. EnqueueAffinity (NkThreadPool.cpp:500-505) est dans le même cas pour l'affinité.
+
+Ce que je n'ai pas vérifié :
+Le comportement avec plusieurs ouvriers et le vol de tâches (work-stealing), où l'ordre d'arrivée lui-même n'est plus garanti. Windows, macOS et les autres compilateurs : je n'ai lancé le témoin que sous Linux, avec g++. Les tâches soumises depuis un ouvrier plutôt que depuis le fil principal, qui passent peut-être par une autre file. EnqueueAffinity, que je n'ai pas testée. Les priorités intermédiaires (-1, 0, +1). Hors de NkThreadPool.h et .cpp, une recherche de « EnqueuePriority( » dans Kernel et Applications ne trouve que ce test : je n'ai pas cherché d'appels indirects ni dans les autres dossiers du dépôt.
