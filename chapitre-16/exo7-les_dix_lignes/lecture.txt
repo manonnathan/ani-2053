@@ -1,0 +1,11 @@
+Le lecteur : [À REMPLIR après la séance — son métier, et s'il programme (oui/non). Pas son nom.]
+
+Lignes comprises : [X]/10
+
+Lignes relues : [numéros des lignes relues deux fois ou non suivies, ou : aucune]
+
+Mes recritures :
+[Pour chaque ligne relue : la nouvelle ligne, qui commence par un geste.]
+
+Ce que je change dans l'outil :
+[Ce que la lecture a montré : par exemple, si la ligne 4 est relue, rendre les ronds plus visibles.]

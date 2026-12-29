@@ -1,0 +1,19 @@
+commit : 9fa657a
+
+Ou cela s'arrete : VALIDATION
+
+La ligne : Kernel/Runtime/NKGraph/src/NKGraph/NkNodeGraph.inl:579 — dans NkNodeGraph::Connect (ligne 538),
+le test Accepts(type de l'entree, type de la sortie) des lignes 577-578 échoue et rend
+NK_LinkError_Type_Mismatch (« type-incompatible ») : un reel ne va pas dans une entree texte sans conversion
+déclarée. Le lien resultat -> texte n'est pas posé ; personne ne lisait ce code de retour.
+
+Le temoin : par le graphe : 0 ; le noeud seul : 5 ; apres correction : 5.
+  - Le nœud seul donne 5 : ma boucle et l'addition sont justes (2 + 3).
+  - Par le graphe, 0 : l'affichage reçoit sa valeur de repli, car son entrée texte est restée libre.
+    BuildPlan rend pourtant « ok, 3 etapes » : le plan est valide, il lui manque juste le lien.
+  - Après g.AllowConversion(reel, texte), dans mon programme seul, Connect rend ok et l'affichage reçoit 5 :
+    la valeur se perdait au branchement, pas au calcul. Erreur muette, pas panne du cœur.
+
+Ce que le projet devra faire : le canevas devra lire chaque NkLinkError et le montrer (lien refusé, rouge),
+au lieu de laisser l'utilisateur croire que le fil est posé ; et il devra déclarer, avec AllowConversion, les
+conversions que le métier admet (nombre vers texte pour un affichage), puisque le cœur n'en connaît aucune.

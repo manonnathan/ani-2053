@@ -1,0 +1,11 @@
+NkGraphe — un tableau où l'on relie des boîtes pour faire agir une scène, sans écrire de code.
+1. Double-cliquez sur NkGraphe.exe pour ouvrir le tableau.
+2. Cliquez du bouton droit sur le fond, puis choisissez une boîte dans la liste.
+3. Glissez la boîte avec la souris pour la placer où vous voulez.
+4. Glissez depuis un rond à droite d'une boîte jusqu'à un rond à gauche d'une autre pour les relier.
+5. Cliquez dans une case d'une boîte pour y taper un nombre ou un mot.
+6. Regardez les fils : un fil rouge relie deux boîtes qui ne vont pas ensemble, glissez-le ailleurs.
+7. Appuyez sur Ctrl+Z pour revenir en arrière, Ctrl+Y pour refaire.
+8. Appuyez sur Espace pour lancer la scène et voir le résultat.
+9. Appuyez sur Ctrl+S pour garder votre travail, Ctrl+O pour le retrouver plus tard.
+10. Ouvrez le dossier « exemples » pour voir des tableaux tout faits, et MANQUES.txt pour ce que l'outil ne fait pas encore.

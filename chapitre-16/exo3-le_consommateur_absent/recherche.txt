@@ -1,0 +1,41 @@
+commit : 9fa657a
+
+La commande des inclusions : git grep -n "NkGraphDocument.h" | grep -v "^Kernel/Runtime/NKGraph/"
+
+Hors du dossier : 4
+Dont du code : 4
+Ceux qui l'emploient : 3
+
+  1. Applications/NKEditMeshHarness/src/main.cpp:42 — code, BANC D'ESSAI (son en-tête : « harnais de
+     NON-REGRESSION de NkEditMesh »). Emploie le plan : NkEvalPlan et doc.BuildPlan (lignes 2158-2398).
+  2. Applications/NkMatGraphCheck/src/main.cpp:207 — code, BANC D'ESSAI (« banc CONSOLE du graphe de
+     materiaux »). Emploie le plan : NkEvalPlan et BuildPlan (lignes 6409-6761).
+  3. Docs/exemples/Runtime/NKGraph/document_et_plan.cpp:7 — code d'EXEMPLE DE LA DOCUMENTATION (« compilé
+     et exécuté à chaque construction de la documentation ; sa sortie est comparée à document_et_plan.attendu ») :
+     il vérifie, comme un banc. Emploie le plan : BuildPlan ligne 58, pour l'afficher.
+  4. Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/Graph/NkMatGraphTypes.h:48 — code, BIBLIOTHÈQUE
+     (NKRenderer, couche 3 matériaux). INCLUT SANS EMPLOYER : aucun BuildPlan, aucun NkEvalPlan ; il ne prend
+     que les trois noms de la grammaire des groupes, graph::NK_NODE_INSTANCE, NK_NODE_GROUP_IN et
+     NK_NODE_GROUP_OUT (constantes de NkGraphDocument.h, ligne 22 et suivantes) ; le reste vient de NkNodeGraph.h.
+
+La commande de la definition : git grep -n "NkGraphDocument::BuildPlan"
+La definition : Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.inl:380 (corps entre accolades)
+
+Mentions de BuildPlan (git grep -n "BuildPlan"), fichier par fichier :
+  - NkGraphDocument.h:203 — déclaration ; :97, :181, :197 — commentaires (Doxygen).
+  - NkGraphDocument.inl:380 — définition.
+  - NkGraphGroup.inl:115 — commentaire.
+  - Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:115, 144, 161, 177 — appels, banc d'essai ;
+    :116, 145, 162, 178 — texte que le banc affiche (printf) ; mesure_groupes.sortie.txt — sortie du banc.
+  - Applications/NKEditMeshHarness/src/main.cpp (9 appels) — appels, banc d'essai.
+  - Applications/NkMatGraphCheck/src/main.cpp:6410, 6459, 6761 — appels, banc ; :6436, 6759 — commentaires.
+  - Docs/exemples/Runtime/NKGraph/document_et_plan.cpp:58 — appel, exemple vérifié de la documentation.
+  - Docs/reference/fr/NKGraph/NkGraphDocument.md, Docs/traductions/en/NKGraph.json,
+    Kernel/Runtime/NKGraph/CATALOGUE_NOEUDS.md, ROADMAP.md, SPECIFICATION_VISUELLE.md — documentation.
+  - NkBuildPlaneData (NKRenderer/Mesh) — faux positif : autre fonction, la recherche par mot le montre.
+
+Appels hors des bancs : 0
+
+Mon verdict : SANS_CONSOMMATEUR — la seule bibliothèque qui inclut NkGraphDocument.h (NkMatGraphTypes.h)
+n'en prend que trois noms et n'appelle jamais BuildPlan ; tous les appels du plan sont dans des bancs ou
+un exemple vérifié, qui contrôlent le système sans s'en servir : aucun programme n'exécute un NkEvalPlan.
